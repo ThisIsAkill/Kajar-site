@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  
+  <meta name="description" content="Byte-exact matching decompilation of Chrono Trigger (SNES, US 1.0)">
+  
+  
+  
+  <title>27 November 2026: sprite frames, tables proved by their readers, and the colours — Kajar</title>
+  
+  
+  <link rel="stylesheet" href="../../../../../stylesheets/wiki.css">
+  
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Silkscreen&display=swap">
+  
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<header class="wk-header">
+  <button class="wk-nav-toggle" id="wk-nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="wk-nav">☰</button>
+  <a class="wk-wordmark" href="../../../../.." aria-label="Kajar home">
+    <svg class="wk-wordmark-clock" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="13.5" fill="#0f1438" stroke="#ffd76e" stroke-width="2.5"/>
+      <g stroke="#cdd5ff" stroke-width="1.6" stroke-linecap="round">
+        <path d="M16 5.2v2.4M16 24.4v2.4M5.2 16h2.4M24.4 16h2.4"/>
+      </g>
+      <path d="M16 16l-5 -3.2" stroke="#ffd76e" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="hand-m" d="M16 16V7.6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="1.8" fill="#ffd76e"/>
+    </svg>
+    <span>Kajar</span>
+    <small class="wk-tagline">notes of ChronoRET, rebuilding Chrono Trigger one matched routine at a time</small>
+  </a>
+
+  <div class="wk-header-right">
+    
+    <div class="wk-searchbox">
+      <input class="wk-search-input" id="wk-q" type="search"
+             placeholder="Search…  [/]" autocomplete="off" aria-label="Search">
+      <div class="wk-search-results" id="wk-results" hidden role="listbox"></div>
+    </div>
+    <button class="wk-toggle" id="wk-toggle" title="Toggle theme" aria-label="Toggle dark/light">
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ── Layout ──────────────────────────────────────────────── -->
+<div class="wk-layout">
+
+  <div class="wk-nav-backdrop" id="wk-nav-backdrop" hidden></div>
+
+  <!-- Left sidebar -->
+  <nav class="wk-nav" id="wk-nav" aria-label="Site navigation">
+    <a href="../../../../.." class="wk-portal-icon" aria-label="Home">
+      <span class="wk-emblem">
+        <span class="wk-emblem-art">
+          <img src="../../../../../assets/ct-icon.png" alt="Crono" width="220" height="220">
+        </span>
+        <span class="wk-emblem-caption">Crono · 1000 AD</span>
+      </span>
+    </a>
+
+    
+      
+      <a class="wk-nav-link" href="../../../../..">Home</a>
+      
+    
+      
+        <details class="wk-nav-group" open>
+        <summary class="wk-nav-heading">The Journey</summary>
+        
+          
+          <a class="wk-nav-link is-active" href="../../../../">Devlog</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../gallery/">Gallery</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../PROGRESS/">Progress</a>
+          
+        
+        </details>
+      
+    
+      
+        <details class="wk-nav-group">
+        <summary class="wk-nav-heading">Systems</summary>
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/">Overview</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/boot/">Boot</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/frame-cycle/">Frame cycle & NMI</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/engine/">Engine core</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/field-events/">Field event scripts</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/sprites/">Sprites & objects</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/scene-engine/">Scene engine</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/text-windows/">Text windows</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/menu/">Menu</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/battle-engine/">Battle engine</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/battle-actions/">Battle actions</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/battle-menu/">Battle menu</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/battle-targeting/">Battle targeting</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../systems/battle-status/">Status bar & text</a>
+          
+        
+        </details>
+      
+    
+      
+        <details class="wk-nav-group">
+        <summary class="wk-nav-heading">How It Works</summary>
+        
+          
+          <a class="wk-nav-link" href="../../../../../ARCHITECTURE/">Architecture</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../ROM_MAP/">ROM Map</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../how-sprite-init-works/">Sprite Init Explainer</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../ROM_HASH/">Target ROM</a>
+          
+        
+        </details>
+      
+    
+      
+        <details class="wk-nav-group">
+        <summary class="wk-nav-heading">For Time Travelers</summary>
+        
+          
+          <a class="wk-nav-link" href="../../../../../CONTRIBUTING/">Contributing</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../ASAR_QUIRKS/">asar Quirks</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../glossary/">Glossary</a>
+          
+        
+          
+          <a class="wk-nav-link" href="../../../../../CI_SETUP/">CI Setup</a>
+          
+        
+        </details>
+      
+    
+      
+      <a class="wk-nav-link" href="../../../../../credits/">Credits</a>
+      
+    
+
+    <!-- Party Status: every value from docs/data/ (hooks/progress_data.py) -->
+    
+    <div class="wk-stats">
+      <p class="wk-nav-heading" title="Project progress">Party Status</p>
+      
+      <div class="wk-party">
+        <div class="wk-party-row" title="Bytes matched: the rebuilt ROM is byte-identical here">
+          <span class="wk-party-k">HP</span>
+          <span class="wk-party-v">249,251<small>/249,251</small></span>
+        </div>
+        <div class="wk-stat-track"><div class="wk-stat-fill" style="width:100.0%"></div></div>
+        <p class="wk-party-note">code bytes matched · 100.0% of code · 23,638 B data</p>
+
+        <div class="wk-party-row" title="Matched functions that also meet the readability standard">
+          <span class="wk-party-k">MP</span>
+          <span class="wk-party-v">3736<small>/3736</small></span>
+        </div>
+        <div class="wk-stat-track"><div class="wk-stat-fill wk-stat-fill-mp" style="width:100.0%"></div></div>
+        <p class="wk-party-note">functions readable</p>
+
+        <div class="wk-party-row" title="Readable functions that passed an independent review">
+          <span class="wk-party-k">TP</span>
+          <span class="wk-party-v">3736<small>/3736</small></span>
+        </div>
+        <div class="wk-stat-track"><div class="wk-stat-fill wk-stat-fill-dim" style="width:100.0%"></div></div>
+        <p class="wk-party-note">functions verified</p>
+      </div>
+      
+      <p class="wk-stat-link"><a href="../../../../../PROGRESS/">View full progress →</a></p>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="wk-main">
+    <div class="wk-article">
+
+      
+      
+      <div class="wk-toc" id="wk-toc">
+        <div class="wk-toc-header">
+          <b>Contents</b>
+          <button class="wk-toc-toggle"
+            onclick="var l=document.getElementById('wk-toc-list');l.hidden=!l.hidden;this.textContent=l.hidden?'[show]':'[hide]'">[hide]</button>
+        </div>
+        <ol class="wk-toc-list" id="wk-toc-list">
+          
+          <li>
+            <a href="#27-november-2026-sprite-frames-tables-proved-by-their-readers-and-the-colours" class="wk-toc-link">27 November 2026: sprite frames, tables proved by their readers, and the colours</a>
+            
+            <ol><li><a href="#all-3736-routines-verified-again" class="wk-toc-link">All 3,736 routines verified again</a></li><li><a href="#the-scene-backgrounds-maps" class="wk-toc-link">The scene backgrounds' maps</a></li><li><a href="#what-a-sprite-frame-record-is" class="wk-toc-link">What a sprite frame record is</a></li><li><a href="#proved-inferred-and-assumed" class="wk-toc-link">Proved, inferred and assumed</a></li><li><a href="#proving-a-tables-size-by-running-its-reader" class="wk-toc-link">Proving a table's size by running its reader</a></li><li><a href="#colours-on-the-snes" class="wk-toc-link">Colours on the SNES</a></li><li><a href="#where-the-data-stands" class="wk-toc-link">Where the data stands</a></li><li><a href="#next" class="wk-toc-link">Next</a></li></ol>
+            
+          </li>
+          
+        </ol>
+      </div>
+      
+      
+
+      <div class="wk-article-body">
+      
+<article>
+  
+  <p class="wk-post-meta">
+    <time datetime="2026-11-27 00:00:00+00:00">2026-11-27</time>
+    
+  </p>
+  
+  
+  <h1 id="27-november-2026-sprite-frames-tables-proved-by-their-readers-and-the-colours">27 November 2026: sprite frames, tables proved by their readers, and the colours</h1>
+<p>Five pull requests went in since the last post. One is a review that brings every routine back to verified. The other four are data: the scene backgrounds' maps, the sprite frame records, a second round of tables, and the palettes with the battle's action frames. As before, each is rebuilt from readable files to the exact bytes of the cartridge, and each says how sure it is of where its data ends.</p>
+<!-- more -->
+
+<h2 id="all-3736-routines-verified-again">All 3,736 routines verified again</h2>
+<p>The last post ended with a small debt. To state a proof about the location graphics, two routine headers had gained two sentences, and a routine whose source changes goes back for an independent review, even for a comment. Review round 203 (#132) approved both, <code>LocLoad_Unk0960</code> and <code>Ppu_SetBgLayout</code>. The round also fixed a stale note: one header still called a caller "unmatched", although it is <code>LocLoad_DrawMap</code>, <abbr title="Assembly source that assembles byte-for-byte identically to the original ROM region.">matched</abbr> long ago. The note now names it and says where in it the call sits. So the count is back to 3,736 of 3,736 routines <abbr title="Assembly source that assembles byte-for-byte identically to the original ROM region.">matched</abbr>, readable and verified.</p>
+<h2 id="the-scene-backgrounds-maps">The scene backgrounds' maps</h2>
+<p>Last time the location maps became text. The eight scenes run by bank <code>$C2</code>'s scene engine have backgrounds of their own, stored the same way in spirit but in their own layout, and #133 does those. The proof starts from the routine that sets up the scenes' display: background mode 1, with the tilemaps of the three layers at fixed places in video memory. From there:</p>
+<ul>
+<li><strong>Metatiles</strong>: 6 packs, each holding 256 metatiles for layer 1 and 256 for layer 2, four tilemap words each, which the scene's drawing routine copies into the layer's tilemap unchanged.</li>
+<li><strong>Maps</strong>: 8 packs, each a grid of 96 by 64 metatile numbers for layer 1 and another for layer 2, read row by row.</li>
+<li><strong>Layer 3</strong>: 5 packs of plain tilemap words. The routine that loads them always copies 4,096 bytes, which is two 32 by 32 screens, so the tools now refuse a layer-3 file of any other size.</li>
+</ul>
+<p>That is 19 packs, about 143 KB once unpacked, all packed back <abbr title="The assembled output matches the original ROM byte-for-byte — not just equivalent behavior, literally identical bytes.">byte-exact</abbr>. One more layer-3 pack is unpacked only by a script routine, and nothing traced reads the result, so it stays as bytes.</p>
+<h2 id="what-a-sprite-frame-record-is">What a sprite frame record is</h2>
+<p>A character on the SNES is not one picture. The console draws sprites in small squares, and a character's frame is several of them placed side by side. Chrono Trigger keeps a list of these pieces for every frame of every sprite: a <strong>sprite frame record</strong>. #134 turns all of them into text.</p>
+<p><a class="wk-fig-link" href="../../../../../assets/devlog/2026-11-27-sprite-frames-tables-and-colours/frame-record.svg"><img alt="A toy 40-byte frame record: 16 tile words then 4 x/y pairs, and four 16 by 16 sprites placed by the pairs around the object's position" class="wk-fig" loading="lazy" src="../../../../../assets/devlog/2026-11-27-sprite-frames-tables-and-colours/frame-record.svg" /></a></p>
+<p>A record has two parts. First come the <strong>tile words</strong>, two bytes each, one for every 8 by 8 tile of the frame: bits 0 to 10 say which tile of the sprite's graphics to copy, and bit 14 says to draw it mirrored. Then come the <strong>x/y pairs</strong>, two signed bytes each, one for every 16 by 16 sprite: how far left or right, and up or down, of the object's position that sprite goes. Four 8 by 8 tiles fill one 16 by 16 sprite, so a record with 16 words has 4 pairs, which makes 40 bytes. The bigger sizes are 80, 120 and 240 bytes, with more words and pairs in the same proportion.</p>
+<p>The size of a set's records comes from two bits of its sprite record, a five-byte description of the sprite, and the field, the menu and the battle code all agree on what those bits mean. The text writes a frame as its words, like <code>014h</code> for tile <code>$014</code> mirrored, and a line of pairs.</p>
+<p>The result: 4,745 frame records in 225 runs, 237,320 bytes, rebuilt exactly. The runs of six sets (2,960 bytes) stay as bytes, because no sprite record names those sets, so nothing says what size their records are.</p>
+<h2 id="proved-inferred-and-assumed">Proved, inferred and assumed</h2>
+<p>Every table in the ROM has a start the code points at. Where it ends is often harder: the bytes just run on into the next thing. The project now labels every end it uses with how it knows it, in three grades.</p>
+<ul>
+<li><strong>Proved</strong>: the code itself fixes the end. The reader can only reach so far, because of the size of its index, a limit it clamps to, or because the only place the index comes from never goes higher.</li>
+<li><strong>Inferred</strong>: nothing in the code stops a reader going further, so the end is taken from the data around it, usually the next pointer.</li>
+<li><strong>Assumed</strong>: the end would be proved, but only if something holds that has not been traced yet.</li>
+</ul>
+<p>The sprite frame records are inferred. Frame number <em>f</em> of a set is at its start plus <em>f</em> times the record size, and no reader checks <em>f</em>. So each run is taken from one set's pointer up to the next. Every one of the 220 runs that ends at another pointer comes out a whole number of records, which is good support, but it is not proof. The zeros after the last record of each area are marked as probable padding, because a frame number could still reach them.</p>
+<h2 id="proving-a-tables-size-by-running-its-reader">Proving a table's size by running its reader</h2>
+<p>Pull request #135 went through the tables that were still raw bytes, and for seven of them it found a proof that is worth spelling out.</p>
+<p><a class="wk-fig-link" href="../../../../../assets/devlog/2026-11-27-sprite-frames-tables-and-colours/reader-run.svg"><img alt="A toy table of 12-byte records; the reader is run for each of the 256 index values and each run reads exactly its own record; a run that reads into its neighbour, or one whose address is unknown, is refused" class="wk-fig" loading="lazy" src="../../../../../assets/devlog/2026-11-27-sprite-frames-tables-and-colours/reader-run.svg" /></a></p>
+<p>Suppose a routine reads a table using a one-byte index. A byte has only 256 values, so the project runs the routine 256 times in its own interpreter, once for each value, with everything else about the machine left unknown. It records which bytes of the table each run reads. The rule is strict: each value must read exactly its own record and nothing else. If that holds for all 256 runs, the record size and the number of records both come straight from the code.</p>
+<p>The unknowns do real work here. The <abbr title="The 16-bit CPU inside the SNES, an extended 6502 capable of 8-bit emulation and full 16-bit native mode.">65816</abbr> often indexes with a 16-bit register, and if the routine never clears the top half, the address it reads from is unknown. Then the run reads nothing the tools can name, and the table is refused. So a pass also proves that the code clears or masks the high byte.</p>
+<p>Two of the seven are only assumed. That pair, a table of effect graphics lists and its colours, is indexed by a byte the routine loads into an 8-bit register and then uses as 16 bits. That is safe only if the hidden top byte is zero at that moment, and the code just before it waits on other work, so nobody has shown it is. The tables are converted, but the label says exactly what the bound rests on.</p>
+<p>The other tables in #135 were bounded in other ways: the sprite animation lists by the next animation's offset, which all three readers use; the menu's 56 draw lists by running them the way the menu does, up to their end byte; and four tables by a defined limit, such as the highest level the experience code allows. Of 157,019 bytes of raw tables, about 96 KB now have readable forms, 11,703 bytes turned out to be zero fill, and 48,632 bytes in 142 pieces stay as bytes, each listed in <code>DATA_PLAN.md</code> with the reader and why it does not prove an end.</p>
+<h2 id="colours-on-the-snes">Colours on the SNES</h2>
+<p>The last post showed the graphics in grey, because tiles hold palette numbers, not colours. #136 is where the colours come in.</p>
+<p><a class="wk-fig-link" href="../../../../../assets/devlog/2026-11-27-sprite-frames-tables-and-colours/colour-word.svg"><img alt="The bits of a toy SNES colour word, $2D7F: an unused bit, five of blue, five of green and five of red, stored low byte first" class="wk-fig" loading="lazy" src="../../../../../assets/devlog/2026-11-27-sprite-frames-tables-and-colours/colour-word.svg" /></a></p>
+<p>An SNES colour is one 16-bit word with five bits each for red, green and blue, so each channel runs from 0 to 31. Red is in the lowest bits and blue in the highest, which is why it is often called BGR, and the top bit is unused. That gives 32,768 possible colours. The console holds the colours it can show at once in <strong>CGRAM</strong>, a small memory of 256 colours (512 bytes). Sprites take their colours from the second half and background tiles from the first; for 16-colour tiles the colours come in rows of 16, and a tile's palette number picks the row.</p>
+<h3 id="from-rom-to-screen">From ROM to screen</h3>
+<p>A palette in the ROM is just words like these. To reach the screen, the game copies it into a buffer in work RAM, and at the next vertical blank (the moment the screen is not being drawn) a <abbr title="Direct Memory Access — hardware block copy bypassing the CPU; used for VRAM uploads, WRAM clears, OAM.">DMA</abbr> transfer sends the whole buffer into CGRAM.</p>
+<p>The location palettes show the route well. When a location loads, its palette number picks one of the palette sets in ROM, each seven rows of 15 colours. The loader copies them into rows 1 to 7 of the palette buffer, colours 1 to 15 of each, and leaves colour 0 alone: on the SNES, colour 0 of each row is transparent, so there is nothing to store. A second routine copies that buffer to the one sent to CGRAM, and the upload starts from colour 0. Because the location data is the only place the palette number comes from, and its values stop at 87, exactly 88 sets are proved.</p>
+<p>Four raw palettes became records, each with a proof of this kind (19,108 bytes), and eight scene palette packs became text, as rows of 16 colours, each written <code>R,G,B</code>. The colour figure's toy word would be <code>31,11,11</code>. Several palettes stay as bytes: the colour cycles whose list is not proved, the palettes only the <code>$C3</code> module reads, and rows whose readers' index runs past them.</p>
+<h3 id="the-battles-action-frames">The battle's action frames</h3>
+<p>The same pull request did the 128 packs of the battle's action frames. Each frame is a header with a row count, one bit mask per row saying which columns hold a 16 by 16 sprite, and then a tile and an attribute byte for each one. They are read the way the battle code reads them: up to the end of the unpacked data, where the loader puts a zero that stops the reader. 119 packs end exactly there, and the other 9 are empty.</p>
+<h2 id="where-the-data-stands">Where the data stands</h2>
+<p><a class="wk-fig-link" href="../../../../../assets/devlog/2026-11-27-sprite-frames-tables-and-colours/rom-accounting.svg"><img alt="The 4,194,304-byte ROM as one bar, split into code and each kind of data the build places" class="wk-fig" loading="lazy" src="../../../../../assets/devlog/2026-11-27-sprite-frames-tables-and-colours/rom-accounting.svg" /></a></p>
+<p>Tonight's count from the build: data in readable form is 3,123,675 bytes, 74.5% of the ROM, up from 64.6% a month ago. What is still placed as plain bytes is now 666,593 bytes, down from 1.1 MB.</p>
+<p>What is left is easy to name, and none of it is quick:</p>
+<ul>
+<li><strong>The last of the <code>$C3</code> module's code.</strong> About 90.6% of its code bytes are <abbr title="Assembly source that assembles byte-for-byte identically to the original ROM region.">matched</abbr> (19,050 of 21,030); the rest are still the ROM's bytes, packed back with the module.</li>
+<li><strong>The music.</strong> The sequences and the instrument samples, about 311 KB, are still bytes. The sequences are the last script language.</li>
+<li><strong>Tables no reader proves yet.</strong> About 49 KB of tables, and the palettes listed above, stay as bytes because their readers' indexes reach past them or come from other tables that are not proved. Some will give way as more readers are traced; some may only ever be inferred.</li>
+</ul>
+<p>None of this is stored in the project: the tools write the text and images from the player's own ROM, and the build rebuilds the ROM from them.</p>
+<h2 id="next">Next</h2>
+<p>The music sequences; the rest of the <code>$C3</code> module; and the tables and palettes whose readers can still be traced.</p>
+  
+  <p class="wk-post-back"><a href="../../../../">← Back to devlog</a></p>
+</article>
+
+      </div>
+
+    </div>
+
+    <footer class="wk-footer">
+      <ul class="wk-eras" aria-label="Eras">
+        <li style="--c:var(--era-prehistory)">65,000,000 BC</li>
+        <li style="--c:var(--era-zeal)">12,000 BC</li>
+        <li style="--c:var(--era-medieval)">600 AD</li>
+        <li style="--c:var(--era-present)">1000 AD</li>
+        <li style="--c:var(--era-lavos)">1999 AD</li>
+        <li style="--c:var(--era-future)">2300 AD</li>
+        <li style="--c:var(--era-eot)">End of Time</li>
+      </ul>
+      <p class="wk-footer-motto">Every byte, every era</p>
+      <p>Made by people who love Chrono Trigger, so that it can be studied, preserved and understood,
+      one verified routine at a time.</p>
+      <p>A fan project. Not affiliated with or endorsed by Square Enix. No ROM data is shared here:
+      bring your own copy.</p>
+    </footer>
+  </main>
+
+</div>
+
+<!-- Address-map pop-up (a menu window) -->
+<div class="wk-modal" id="wk-modal" hidden>
+  <div class="wk-modal-backdrop" data-close></div>
+  <div class="wk-modal-win" role="dialog" aria-modal="true" aria-labelledby="wk-modal-title" tabindex="-1">
+    <button type="button" class="wk-modal-close" data-close aria-label="Close">&times;</button>
+    <div class="wk-modal-body" id="wk-modal-body"></div>
+  </div>
+</div>
+
+<!-- Back to top -->
+<button class="wk-top" id="wk-top" title="Back to top" aria-label="Scroll to top">↑</button>
+
+
+<script>
+(function () {
+'use strict';
+
+/* ── Theme ─────────────────────────────────────────────────── */
+var stored = 'dark';
+try { stored = localStorage.getItem('wk-theme') || 'dark'; } catch (e) {}
+applyTheme(stored);
+document.getElementById('wk-toggle').addEventListener('click', function () {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('wk-theme', t); } catch (e) {}
+}
+
+/* ── Sidebar sections: one open at a time, so the menu fits without scrolling ── */
+document.querySelectorAll('.wk-nav-group').forEach(function (g) {
+  g.addEventListener('toggle', function () {
+    if (!g.open) return;
+    document.querySelectorAll('.wk-nav-group[open]').forEach(function (o) { if (o !== g) o.open = false; });
+  });
+});
+
+/* ── Mobile nav ────────────────────────────────────────────── */
+var navToggle  = document.getElementById('wk-nav-toggle');
+var navEl      = document.getElementById('wk-nav');
+var navBackdrop = document.getElementById('wk-nav-backdrop');
+function openNav() {
+  navEl.classList.add('is-open');
+  navBackdrop.hidden = false;
+  navToggle.setAttribute('aria-expanded', 'true');
+}
+function closeNav() {
+  navEl.classList.remove('is-open');
+  navBackdrop.hidden = true;
+  navToggle.setAttribute('aria-expanded', 'false');
+}
+if (navToggle && navEl && navBackdrop) {
+  navToggle.addEventListener('click', function () {
+    if (navEl.classList.contains('is-open')) { closeNav(); } else { openNav(); }
+  });
+  navBackdrop.addEventListener('click', closeNav);
+  navEl.addEventListener('click', function (e) {
+    if (e.target.closest('a')) { closeNav(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeNav(); }
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 720) { closeNav(); }
+  });
+}
+
+/* ── Search ─────────────────────────────────────────────────── */
+var input   = document.getElementById('wk-q');
+var results = document.getElementById('wk-results');
+var docs    = null;
+if (input) {
+  fetch("../../../../../search/search_index.json")
+    .then(function (r) { return r.json(); })
+    .then(function (d) { docs = d.docs; });
+
+  input.addEventListener('input', onSearch);
+
+  document.addEventListener('click', function (e) {
+    if (results && !results.contains(e.target) && e.target !== input) results.hidden = true;
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { results.hidden = true; this.blur(); }
+    if (e.key === 'Enter' && results && !results.hidden) {
+      var first = results.querySelector('.wk-result');
+      if (first) { first.click(); }
+    }
+  });
+}
+
+/* Press / to focus search */
+document.addEventListener('keydown', function (e) {
+  if (e.key === '/' && document.activeElement !== input &&
+      document.activeElement.tagName !== 'INPUT' &&
+      document.activeElement.tagName !== 'TEXTAREA') {
+    e.preventDefault();
+    if (input) { input.focus(); input.select(); }
+  }
+});
+
+function onSearch() {
+  var q = this.value.trim().toLowerCase();
+  if (!docs || q.length < 2) { results.hidden = true; return; }
+  var hits = docs.filter(function (d) {
+    return (d.title + ' ' + d.text).toLowerCase().indexOf(q) !== -1;
+  }).slice(0, 8);
+  if (!hits.length) { results.hidden = true; return; }
+  var base = "../../../../..";
+  results.innerHTML = hits.map(function (d) {
+    var text  = d.text || '';
+    var i     = text.toLowerCase().indexOf(q);
+    var start = Math.max(0, i - 35);
+    var end   = Math.min(text.length, i + q.length + 70);
+    var snip  = (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+    var url   = base + '/' + d.location;
+    return '<a class="wk-result" href="' + esc(url) + '" role="option">'
+         + '<div class="wk-result-title">' + esc(d.title || d.location) + '</div>'
+         + '<div class="wk-result-snip">'  + esc(snip) + '</div></a>';
+  }).join('');
+  results.hidden = false;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── Back to top ────────────────────────────────────────────── */
+var topBtn = document.getElementById('wk-top');
+if (topBtn) {
+  window.addEventListener('scroll', function () {
+    topBtn.classList.toggle('visible', window.scrollY > 400);
+  }, {passive: true});
+  topBtn.addEventListener('click', function () {
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+}
+
+/* ── Copy-to-clipboard ───────────────────────────────────────── */
+document.querySelectorAll('.highlight').forEach(function (block) {
+  var btn = document.createElement('button');
+  btn.className = 'wk-copy-btn';
+  btn.title     = 'Copy code';
+  btn.textContent = '⎘';
+  block.appendChild(btn);
+  btn.addEventListener('click', function () {
+    var pre = block.querySelector('pre');
+    if (!pre) return;
+    navigator.clipboard.writeText(pre.innerText).then(function () {
+      btn.textContent = '✓';
+      btn.classList.add('copied');
+      setTimeout(function () {
+        btn.textContent = '⎘';
+        btn.classList.remove('copied');
+      }, 1500);
+    });
+  });
+});
+
+/* ── TOC scroll spy ─────────────────────────────────────────── */
+var tocLinks = document.querySelectorAll('.wk-toc-link');
+if (tocLinks.length && 'IntersectionObserver' in window) {
+  var headings = Array.from(document.querySelectorAll('.wk-article h1, .wk-article h2, .wk-article h3'));
+  var active   = null;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        var id  = e.target.id;
+        var lnk = document.querySelector('.wk-toc-link[href="#' + id + '"]');
+        if (lnk && lnk !== active) {
+          if (active) active.classList.remove('is-current');
+          lnk.classList.add('is-current');
+          active = lnk;
+        }
+      }
+    });
+  }, {rootMargin: '-10% 0px -80% 0px'});
+  headings.forEach(function (h) { if (h.id) obs.observe(h); });
+}
+
+
+/* ── Status badges in "Status" table columns ────────────────── */
+var STATUS = { 'matched': 'matched', 'in progress': 'progress', 'partial': 'partial',
+               'identified': 'identified', 'unmapped': 'unmapped', 'unknown': 'unknown' };
+document.querySelectorAll('.wk-article-body table').forEach(function (tbl) {
+  var col = -1;
+  tbl.querySelectorAll('thead th').forEach(function (th, i) {
+    if (th.textContent.trim().toLowerCase() === 'status') col = i;
+  });
+  if (col < 0) return;
+  tbl.querySelectorAll('tbody tr').forEach(function (tr) {
+    var td = tr.children[col];
+    if (!td || td.querySelector('.wk-status')) return;
+    var whole = td.textContent.trim().toLowerCase();
+    var target = null, key = STATUS[whole];
+    if (key) { target = td; }
+    else if (td.firstElementChild && td.firstElementChild.tagName === 'STRONG' &&
+             td.firstChild === td.firstElementChild) {
+      key = STATUS[td.firstElementChild.textContent.trim().toLowerCase()];
+      if (key) target = td.firstElementChild;
+    }
+    if (!target) return;
+    var span = document.createElement('span');
+    span.className = 'wk-status wk-status-' + key;
+    if (target === td) { while (td.firstChild) span.appendChild(td.firstChild); td.appendChild(span); }
+    else { td.insertBefore(span, target); span.appendChild(target); }
+  });
+});
+
+/* ── Address map pop-up ─────────────────────────────────────── */
+var modal = document.getElementById('wk-modal');
+var mbody = document.getElementById('wk-modal-body');
+var mwin  = modal ? modal.querySelector('.wk-modal-win') : null;
+var lastFocus = null, closeTimer = null, current = null;
+var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var LABEL = { matched: 'Matched', progress: 'In progress', identified: 'Identified',
+              unmapped: 'Unmapped', gap: 'Uncharted' };
+
+function md(s) {
+  return esc(s || '').replace(/`([^`]+)`/g, '<code>$1</code>')
+                     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+function hex4(n) { return ('000' + n.toString(16).toUpperCase()).slice(-4); }
+function num(n) { return n == null ? '?' : n.toLocaleString('en-US'); }
+function badge(st) {
+  var k = st === 'gap' ? 'unmapped' : st;
+  return '<span class="wk-status wk-status-' + k + '">' + (LABEL[st] || st) + '</span>';
+}
+
+function openModal(html, from) {
+  if (!modal) return;
+  clearTimeout(closeTimer);
+  mbody.innerHTML = html;
+  if (modal.hidden) {
+    lastFocus = from || document.activeElement;
+    modal.hidden = false;
+    document.documentElement.classList.add('wk-modal-lock');
+    void modal.offsetWidth;            /* commit start state, then animate */
+    modal.classList.add('is-open');
+  }
+  mbody.scrollTop = 0;
+  mwin.focus({ preventScroll: true });
+}
+function closeModal() {
+  if (!modal || modal.hidden) return;
+  modal.classList.remove('is-open');
+  document.documentElement.classList.remove('wk-modal-lock');
+  document.querySelectorAll('.wk-amap-slice.is-selected, .wk-slice-cell.is-selected')
+    .forEach(function (el) { el.classList.remove('is-selected'); });
+  closeTimer = setTimeout(function () { modal.hidden = true; }, reduceMotion ? 0 : 200);
+  if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  current = null;
+}
+if (modal) {
+  modal.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]')) { closeModal(); return; }
+    var nav = e.target.closest('[data-step]');
+    if (nav && current) { stepRegion(+nav.getAttribute('data-step')); return; }
+    var jump = e.target.closest('[data-jump]');
+    if (jump) { e.preventDefault(); jumpTo(jump.getAttribute('data-jump'), jump.getAttribute('data-row')); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (current && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') &&
+        !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      e.preventDefault(); stepRegion(e.key === 'ArrowRight' ? 1 : -1); return;
+    }
+    if (e.key === 'Tab') {               /* keep focus inside the window */
+      var f = Array.prototype.filter.call(
+        mwin.querySelectorAll('button, a[href], [tabindex="0"]'),
+        function (el) { return el.offsetParent !== null; });
+      if (!f.length) return;
+      var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === a || document.activeElement === mwin)) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+}
+
+var maps = {};
+document.querySelectorAll('.wk-amap').forEach(function (el) {
+  var data;
+  try { data = JSON.parse(el.querySelector('.wk-amap-data').textContent); } catch (e) { return; }
+  maps[data.bank] = { el: el, data: data };
+  el.addEventListener('click', function (e) {
+    var b = e.target.closest('.wk-amap-slice');
+    if (b) showRegion(data.bank, +b.getAttribute('data-i'), b);
+  });
+});
+
+function regionRange(bank, r) {
+  return '$' + bank + ':' + hex4(r.s) + (r.e != null ? '–$' + hex4(r.e) : '–?');
+}
+function showRegion(bank, i, from) {
+  var m = maps[bank]; if (!m) return;
+  var regs = m.data.regions, r = regs[i]; if (!r) return;
+  current = { bank: bank, i: i };
+  m.el.querySelectorAll('.wk-amap-slice.is-selected').forEach(function (el) { el.classList.remove('is-selected'); });
+  m.el.querySelectorAll('.wk-amap-slice[data-i="' + i + '"]').forEach(function (el) { el.classList.add('is-selected'); });
+
+  var h = '<p class="wk-modal-eyebrow">Bank $' + bank + ' · ' + regionRange(bank, r) + '</p>';
+  h += '<h3 id="wk-modal-title">' + (r.st === 'gap' ? 'Uncharted territory' : md(r.n)) + '</h3>';
+  h += '<div class="wk-modal-facts">' + badge(r.st) +
+       '<span>' + (r.b != null ? num(r.b) + ' bytes' : 'size unknown') + '</span>' +
+       (r.o ? '<span>file <code>' + esc(r.o) + '</code></span>' : '') + '</div>';
+  if (r.st === 'gap') {
+    var prev = regs[i - 1], next = regs[i + 1];
+    h += '<p>Nothing in this stretch of Bank $' + bank + ' has been charted in the bank map yet: ' +
+         '<strong>' + num(r.b) + ' bytes</strong> still waiting to be explored, labelled and matched.</p>';
+    if (prev || next) h += '<p class="wk-modal-dim">Between ' + (prev ? md(prev.n) : 'the bank start') +
+         ' and ' + (next ? md(next.n) : 'the end of the bank') + '.</p>';
+  } else {
+    if (r.d) h += '<p>' + md(r.d) + '</p>';
+    if (r.e == null) h += '<p class="wk-modal-dim">The end address of this region is not known yet.</p>';
+  }
+  if (r.k && r.k.length) {
+    var done = 0, doneB = 0, todoB = 0;
+    r.k.forEach(function (k) { if (k.st === 'matched') { done++; doneB += k.b || 0; } else { todoB += k.b || 0; } });
+    h += '<h4>Inside this region <span class="wk-modal-dim">· ' + done + ' of ' + r.k.length + ' matched' +
+         (doneB ? ', ' + num(doneB) + ' B verified' : '') + (todoB ? ', ' + num(todoB) + ' B to do' : '') + '</span></h4>';
+    h += '<ul class="wk-modal-list">' + r.k.map(function (k) {
+      return '<li class="is-' + k.st + '">' + badge(k.st) + ' <span class="wk-modal-name">' + md(k.n) + '</span>' +
+             '<span class="wk-modal-addr">' + esc(k.a) + (k.b ? ' · ' + num(k.b) + ' B' : '') + '</span>' +
+             (k.d ? '<span class="wk-modal-desc">' + md(k.d) + '</span>' : '') + '</li>';
+    }).join('') + '</ul>';
+  } else if (r.st === 'matched') {
+    h += '<p class="wk-modal-ok">Byte-exact: verified against the original ROM with <code>make diff</code>.</p>';
+  } else if (r.st !== 'gap') {
+    h += '<p class="wk-modal-todo">Still to do: this region is ' + LABEL[r.st].toLowerCase() + ' but not yet matched.</p>';
+  }
+  h += '<div class="wk-modal-actions">' +
+       '<button type="button" class="wk-btn" data-step="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Previous region">◀ Prev</button>' +
+       (r.st !== 'gap' ? '<button type="button" class="wk-btn" data-jump="row" data-row="' + esc(r.n) + '">Show in table</button>' : '') +
+       '<button type="button" class="wk-btn" data-step="1"' + (i === regs.length - 1 ? ' disabled' : '') + ' aria-label="Next region">Next ▶</button>' +
+       '</div>';
+  openModal(h, from);
+}
+function stepRegion(d) {
+  if (!current) return;
+  var regs = maps[current.bank].data.regions, j = current.i + d;
+  if (j < 0 || j >= regs.length) return;
+  var btn = maps[current.bank].el.querySelector('.wk-amap-slice[data-i="' + j + '"]');
+  showRegion(current.bank, j, lastFocus);
+  if (btn) btn.scrollIntoView({ block: 'nearest' });
+}
+function jumpTo(kind, key) {
+  var target = null;
+  if (kind === 'row') {
+    var want = key.replace(/[`*]/g, '').trim();
+    document.querySelectorAll('.wk-article-body table tbody tr').forEach(function (tr) {
+      if (!target && tr.firstElementChild && tr.firstElementChild.textContent.trim() === want) target = tr;
+    });
+  } else {
+    target = document.getElementById(kind);
+  }
+  closeModal();
+  if (!target) return;
+  target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  target.classList.remove('wk-flash'); void target.offsetWidth; target.classList.add('wk-flash');
+}
+
+/* Address Map page: a slice cell opens its pre-rendered panel in the pop-up */
+document.querySelectorAll('.wk-addrmap').forEach(function (map) {
+  map.addEventListener('click', function (e) {
+    var cell = e.target.closest('a.wk-slice-cell');
+    if (!cell) return;
+    var panel = document.getElementById(cell.getAttribute('href').slice(1));
+    if (!panel) return;
+    e.preventDefault();
+    map.querySelectorAll('.wk-slice-cell.is-selected').forEach(function (el) { el.classList.remove('is-selected'); });
+    cell.classList.add('is-selected');
+    current = null;
+    var clone = panel.cloneNode(true);
+    clone.removeAttribute('id');
+    var x = clone.querySelector('.wk-slice-close'); if (x) x.remove();
+    var h3 = clone.querySelector('h3'); if (h3) h3.id = 'wk-modal-title';
+    openModal(clone.innerHTML, cell);
+  });
+});
+
+/* ROM map: pointing at a bank shows its figures; selecting jumps to its slice map */
+document.querySelectorAll('.wk-rom').forEach(function (rom) {
+  var out = rom.querySelector('.wk-rom-readout');
+  var idle = out ? out.textContent : '';
+  function show(e) {
+    var t = e.target.closest && e.target.closest('.wk-bank');
+    if (t && out) out.textContent = t.getAttribute('data-tip');
+  }
+  rom.addEventListener('mouseover', show);
+  rom.addEventListener('focusin', show);
+  rom.addEventListener('mouseleave', function () { if (out && !rom.contains(document.activeElement)) out.textContent = idle; });
+  rom.addEventListener('click', function (e) {
+    var t = e.target.closest('.wk-bank'); if (!t) return;
+    var target = document.getElementById(t.getAttribute('href').slice(1));
+    if (!target) return;
+    e.preventDefault();
+    history.pushState(null, '', t.getAttribute('href'));
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    target.classList.remove('wk-flash'); void target.offsetWidth; target.classList.add('wk-flash');
+  });
+});
+
+}());
+</script>
+</body>
+</html>
